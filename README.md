@@ -40,9 +40,10 @@ dccmcp update check
 dccmcp update
 ```
 
-`update` downloads and stages the latest CLI for the next launch. It
-does not update a running `dcc-mcp-server`; update that server in its own
-environment.
+`update` downloads and stages the latest CLI for a later operational command.
+Version, help, and read-only inspection commands leave the staged update in
+place; a command that skips update maintenance does too. This does not update a
+running `dcc-mcp-server`; update that server in its own environment.
 
 ```bash
 dccmcp dcc-types
