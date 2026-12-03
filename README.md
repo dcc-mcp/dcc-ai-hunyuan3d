@@ -70,8 +70,11 @@ and query Hunyuan 3D jobs from any DCC-MCP host.
 
 ## Install
 
+Use the official marketplace catalog (enabled by default). Inspect the entry
+to check its pinned source revision before installation:
+
 ```bash
-dccmcp marketplace add dcc-mcp/dcc-ai-hunyuan3d
+dccmcp marketplace inspect dcc-ai-hunyuan3d
 dccmcp marketplace install dcc-ai-hunyuan3d
 ```
 
