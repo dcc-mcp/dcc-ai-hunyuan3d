@@ -11,39 +11,49 @@ users may continue to use the MCP endpoint.
 
 ### Install or update the CLI
 
-`dcc-mcp-cli` is the preferred control path for every shell-capable agent. If
-it is missing, ask the user before installing the latest official release:
+`dccmcp` is the primary command for shell-capable agents; `dcc-mcp-cli` remains
+a compatibility command. Older Core installations may provide only the old
+command. If `dccmcp` is missing, ask the user before installing the official
+standalone CLI:
 
 ```bash
-# Linux/macOS
-curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh | sh
-
-# Windows PowerShell
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
 ```
+
+On Windows PowerShell:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+Check `dccmcp --version` in a new terminal and verify the intended executable
+is first on `PATH` if multiple installations are present.
 
 Keep an official build current through the release manifest:
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp update check
+dccmcp update
 ```
 
-`update apply` downloads and stages the latest CLI for the next launch. It
+`update` downloads and stages the latest CLI for the next launch. It
 does not update a running `dcc-mcp-server`; update that server in its own
 environment.
 
 ```bash
-dcc-mcp-cli dcc-types
-dcc-mcp-cli list
-dcc-mcp-cli search --query "<task>" --dcc-type <host>
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{"key":"value"}'
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "<task>" --dcc-type <host>
+dccmcp describe <tool-slug>
+dccmcp call <tool-slug> --json '{"key":"value"}'
 ```
 
-If the package skill is not active, call
-`dcc-mcp-cli load-skill <skill-name> --dcc-type <host>`. After the task,
-query `dcc-mcp-cli stats --range 24h --session-id <task-id>` and pass only
+Follow the search result's `next_step` to load or describe a skill when needed.
+After the task, query `dccmcp stats --range 24h --session-id <task-id>` and pass only
 bounded evidence to the `review_skill_improvement` prompt from
 `dcc-mcp-skills-creator`.
 
@@ -59,17 +69,24 @@ and query Hunyuan 3D jobs from any DCC-MCP host.
 ## Install
 
 ```bash
-dcc-mcp-cli marketplace add dcc-mcp/dcc-ai-hunyuan3d
-dcc-mcp-cli marketplace install dcc-ai-hunyuan3d
+dccmcp marketplace add dcc-mcp/dcc-ai-hunyuan3d
+dccmcp marketplace install dcc-ai-hunyuan3d
 ```
 
 ## Requirements
 
 - `tccli`
 - Tencent Cloud credentials configured for `tccli`
-- `TENCENTCLOUD_REGION`, or pass `region` per call
+- Optional `region` per call or `TENCENTCLOUD_REGION`; the fallback is
+  `ap-guangzhou` when neither is set
 
 ## Tools
 
 - `submit_hunyuan3d_job`
 - `query_hunyuan3d_job`
+
+With Core versions that place `skill_success` fields in `context`, the current
+submit wrapper may omit the top-level `job_id`: it looks for `response` at the
+top level rather than inside `context`. Inspect the returned response and the
+provider's job status before retrying a submission; a job may already have
+been created. Live cloud submission has not been verified by this repository.
