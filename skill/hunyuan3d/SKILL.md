@@ -28,3 +28,8 @@ selection to `tccli`.
 
 Do not use this skill for local open-source Hunyuan3D inference. Use a local
 model runtime skill for that.
+
+With Core versions that place `skill_success` fields in `context`, the current
+submit wrapper may omit top-level `job_id`: it checks `response` at the top
+level instead of in `context`. Inspect the returned response and provider job
+status before retrying; the original submission may already have created a job.
